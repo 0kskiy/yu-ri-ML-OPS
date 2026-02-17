@@ -1,0 +1,19 @@
+# env
+.env
+
+# python
+__pycache__/
+*.pyc
+
+# jupyter
+.ipynb_checkpoints/
+
+# vector db / rag
+rag_db/
+app/rag_db/
+*.bin
+*.sqlite3
+*.pickle
+
+# logs
+*.log

@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  rag-service:
+    build: .
+    ports:
+      - "3001:3001"
+    environment:
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
+      - RAG_MODEL_PATH=/app/models/qwen-embedding
+      - DB_PATH=/app/rag_db
+      - EXAMPLES_JSONL=/app/data/examples.jsonl
+      - LAWS_JSONL=/app/data/laws.jsonl
+      - LOG_LEVEL=INFO
+    volumes:
+      - rag_db:/app/rag_db
+      - models_volume:/app/models
+      - ./data:/app/data
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    command: uvicorn app.main:app --host 0.0.0.0 --port 3001 --workers 1
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  rag_db:
+    driver: local
+  models_volume:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${MODELS_PATH:-./models}  # Путь к моделям на хосте
